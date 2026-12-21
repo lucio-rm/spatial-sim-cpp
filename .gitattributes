@@ -1,0 +1,5 @@
+CMakeLists.txt linguist-vendored
+*.cmake linguist-vendored
+docs/** linguist-documentation
+data/** linguist-vendored
+tests/fixtures/** linguist-vendored
