@@ -27,15 +27,27 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+# Núcleo del motor (sin dependencias gráficas)
+add_library(spatial_core
+    src/ply_parser.cpp
+)
+target_include_directories(spatial_core PUBLIC include)
+target_link_libraries(spatial_core PUBLIC spatial_options)
+
 # Ejecutable base
 add_executable(spatial_sim src/main.cpp)
-target_link_libraries(spatial_sim PRIVATE spatial_options)
+target_link_libraries(spatial_sim PRIVATE spatial_core)
 
 # Tests
 enable_testing()
-add_executable(unit_tests tests/test_inicial.cpp)
-target_link_libraries(unit_tests PRIVATE spatial_options GTest::gtest_main)
+add_executable(unit_tests
+    tests/test_inicial.cpp
+    tests/test_ply_parser.cpp
+)
+target_link_libraries(unit_tests PRIVATE spatial_core GTest::gtest_main)
+target_compile_definitions(unit_tests PRIVATE
+    TEST_FIXTURES_DIR="${CMAKE_SOURCE_DIR}/tests/fixtures"
+)
 
 include(GoogleTest)
 gtest_discover_tests(unit_tests)
-
