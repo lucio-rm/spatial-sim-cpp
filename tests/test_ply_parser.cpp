@@ -9,3 +9,26 @@ Corré make debug y make release, y probá ./build/release/spatial_sim.
 
 Cuando escribas src/ply_parser.cpp (o si te trabás en algo), pasamelo y lo auditamos antes de mergear a main.
 */
+#include <gtest/gtest.h>
+
+TEST(PlyParserTest, TestValid) {
+    std::string(TEST_FIXTURES_DIR) + "/valid_10pts.ply" 
+    EXPECT_EQ(resultado, algo);
+}
+
+TEST(PlyParserTest, TestCorrupt) {
+    std::string(TEST_FIXTURES_DIR) + "/corrupt.ply" 
+    EXPECT_EQ(resultado, algo);
+}
+
+TEST(PlyParserTest, TestEmpty) {
+    std::string(TEST_FIXTURES_DIR) + "/empty.ply" 
+    EXPECT_EQ(resultado, algo);
+}
+
+TEST(PlyParserTest, TestExtreme) {
+    std::string(TEST_FIXTURES_DIR)
+    // y hacer un caso borde
+    EXPECT_EQ(resultado, 4);
+}
+
