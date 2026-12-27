@@ -4,57 +4,81 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace spatial {
 
-bool hay_error(float punto) {
-    return punto == None or std::isfinite(punto)
-}
-
 PlyLoadResult load_ply_ascii(const std::string& filepath) {
-    // abrir el archivo
-    archivo = std::ifstream file(filepath)
-    if archivo == none {
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
         return {false, {}, "No se pudo abrir el archivo"};
     }
-    std::size_t vertex_count = 0;
-    while true {
-        linea = std::getline(archivo)
-        if linea.starts_with("end_header") {
-            break;
-        }
-        if linea.starts_with("format") {
-            if linea.starts_with("format ") {
-                
-            } else {
-                return {false, {}, "Error explicito de formato no soportado"};
-            }
-        } else if linea.starts_with("element vertex ") {
-            // parsear cantidad de vertex_count
-            cloud.reserve(vertex_count);
-            vertex_count += 1;
-        }
-        if vertex_count == 0 {
-            break;
-        }
-        
-    }
-    int contador = 0;
-    for line in std::getline(archivo) {
-        float x, y, z = std::string line
-        
-        if hay_error(x) or hay_error(y) or hay_error(z) {
-            return false, {}, "Error en sacar la posicion del vertex"
-        }
-        cloud.push_back(x, y, z)
-        contador += 1
-    }
-    if contador != vertex_count {
-        return {false, {}, "Error, se acabaron las lineas antes de llegar al vertex_count"}
-    } else {
-        return {true, std::move(cloud), ""}
-    }
-}
 
+    std::string line;
+    // 1. Verificar que la primera línea sea exactamente "ply"
+    if (!std::getline(file, line)) {
+        return {false, {}, "Archivo vacio"};
+    }
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
+    if (line != "ply") {
+        return {false, {}, "El archivo no empieza con 'ply'"};
+    }
+
+    // 2. Leer header hasta "end_header"
+    bool is_ascii = false;
+    bool seen_end_header = false;
+    std::size_t vertex_count = 0;
+
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (line == "end_header") {
+            seen_end_header = true;
+            break;
+        }
+        if (line.starts_with("format ")) {
+            if (line != "format ascii 1.0") {
+                return {false, {}, "Formato PLY no soportado (solo ascii 1.0)"};
+            }
+            is_ascii = true;
+        } else if (line.starts_with("element vertex ")) {
+            std::istringstream iss(line);
+            std::string kw_element, kw_vertex;
+            long long count = 0;
+            if (!(iss >> kw_element >> kw_vertex >> count) || count <= 0) {
+                return {false, {}, "Cantidad de vertices invalida"};
+            }
+            vertex_count = static_cast<std::size_t>(count);
+        }
+    }
+
+    if (!seen_end_header || !is_ascii || vertex_count == 0) {
+        return {false, {}, "Header PLY incompleto o sin vertices"};
+    }
+
+    // 3. Reservar memoria y leer exactamente vertex_count líneas
+    PointCloudSoA cloud;
+    cloud.reserve(vertex_count);
+
+    for (std::size_t i = 0; i < vertex_count; ++i) {
+        if (!std::getline(file, line)) {
+            return {false, {}, "El archivo termino antes de completar vertex_count"};
+        }
+        std::istringstream iss(line);
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!(iss >> x >> y >> z)) {
+            return {false, {}, "Error al parsear coordenadas x, y, z"};
+        }
+        if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
+            return {false, {}, "Coordenada no finita (NaN o Inf)"};
+        }
+        cloud.push_back(x, y, z);
+    }
+
+    return {true, std::move(cloud), ""};
+}
 
 } // namespace spatial
