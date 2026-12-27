@@ -3,3 +3,4 @@ data/raw/*.ply
 *.o
 *.out
 
+imgui.ini
