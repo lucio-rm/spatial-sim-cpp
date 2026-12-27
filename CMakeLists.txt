@@ -51,3 +51,9 @@ target_compile_definitions(unit_tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(unit_tests)
+
+option(SPATIAL_BUILD_VIZ "Build Polyscope 3D viewer" ON)
+if(SPATIAL_BUILD_VIZ)
+    add_subdirectory(viz)
+endif()
+
