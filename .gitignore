@@ -2,5 +2,5 @@ build/
 data/raw/*.ply
 *.o
 *.out
-
 imgui.ini
+docs/papers/*.pdf
