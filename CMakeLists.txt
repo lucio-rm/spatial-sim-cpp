@@ -43,6 +43,7 @@ enable_testing()
 add_executable(unit_tests
     tests/test_inicial.cpp
     tests/test_ply_parser.cpp
+    tests/test_geometry.cpp
 )
 target_link_libraries(unit_tests PRIVATE spatial_core GTest::gtest_main)
 target_compile_definitions(unit_tests PRIVATE
