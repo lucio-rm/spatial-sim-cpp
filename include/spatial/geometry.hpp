@@ -84,6 +84,10 @@ struct AABB {
         -std::numeric_limits<float>::infinity()
     };
 
+    AABB() = default;
+    explicit AABB(const Vec3& min_pt, const Vec3& max_pt) noexcept
+        : min(min_pt), max(max_pt) {}
+
     bool empty() const noexcept {
         return min.x > max.x || min.y > max.y || min.z > max.z;
     }
